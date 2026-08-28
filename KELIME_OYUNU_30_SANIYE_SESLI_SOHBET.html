@@ -1,0 +1,1500 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b1020">
+<title>Bombarty — 3 Harf Yarışı</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0b1020;color:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#26345d 0,#11182d 38%,#080c17 100%);display:flex;justify-content:center}
+.app{width:min(760px,100%);padding:18px}
+.card{background:rgba(18,26,48,.96);border:1px solid #34405f;border-radius:22px;padding:18px;box-shadow:0 20px 60px #0008;margin-bottom:14px}
+h1,h2,p{margin:0}
+h1{text-align:center;font-size:27px}
+.sub{text-align:center;color:#aeb9d4;margin-top:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input,button{font:inherit;max-width:100%}
+input{flex:1;min-width:0;background:#0b1122;color:#fff;border:1px solid #465372;border-radius:13px;padding:13px 14px;outline:none}
+button{border:0;border-radius:13px;padding:13px 16px;font-weight:800;cursor:pointer}
+.primary{background:#5b8cff;color:white}.green{background:#20c58b;color:#07140f}.muted{background:#29344e;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}
+.roomcode{font-size:30px;letter-spacing:5px;text-align:center;font-weight:950;margin:8px 0}
+.status{text-align:center;color:#b9c4dc;min-height:26px;margin-top:10px}
+.letters{display:flex;justify-content:center;gap:10px;margin:20px 0}
+.letter{width:82px;height:82px;border-radius:20px;background:#27375f;border:2px solid #6f8bd1;display:flex;align-items:center;justify-content:center;font-size:43px;font-weight:950}
+.prompt{text-align:center;color:#c8d1e7;font-size:16px}
+.answerRow{display:flex;gap:10px;margin-top:16px}
+.answerRow input{font-size:19px}
+.winner{display:none;text-align:center;background:#17243e;border:2px solid #f3b33d;border-radius:16px;padding:15px;margin:14px 0;font-size:19px;font-weight:900}
+.players{display:grid;gap:8px;margin-top:12px}
+.player{display:flex;justify-content:space-between;align-items:center;background:#10182b;border:1px solid #293653;border-radius:12px;padding:10px 12px}
+.player.me{border-color:#6f8cff}
+.score{font-weight:950}
+.small{font-size:13px;color:#9eabc6}
+.log{max-height:190px;overflow:auto;display:grid;gap:7px;margin-top:10px}
+.log div{background:#0e1628;border-radius:10px;padding:8px 10px;color:#dbe3f6}
+
+/* 1000 PUAN ŞAMPİYON KUPASI */
+.trophyOverlay{
+  position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+  background:rgba(3,7,18,.88);backdrop-filter:blur(6px);padding:20px;
+}
+.trophyOverlay.show{display:flex;animation:trophyFade .35s ease}
+.trophyBox{width:min(520px,94vw);text-align:center}
+.trophyTitle{font-size:25px;font-weight:950;margin-bottom:8px}
+.trophySub{color:#c7d2eb;font-weight:700;margin-bottom:12px}
+.trophy{
+  position:relative;width:min(390px,88vw);height:360px;margin:auto;
+  filter:drop-shadow(0 18px 28px rgba(0,0,0,.6));
+}
+.trophy svg{width:100%;height:100%;overflow:visible}
+.trophyName{
+  position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
+  width:58%;font-size:clamp(20px,5vw,34px);font-weight:1000;
+  color:#fff;text-shadow:0 3px 8px #5a3000,0 0 12px rgba(255,255,255,.45);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.trophyClose{margin-top:8px;background:#f3b33d;color:#211500;padding:13px 28px}
+@keyframes trophyFade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes trophyPop{0%{transform:scale(.65) rotate(-4deg);opacity:0}65%{transform:scale(1.06) rotate(1deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.trophyOverlay.show .trophy{animation:trophyPop .65s cubic-bezier(.2,.9,.2,1)}
+
+
+/* ===== AÇIK TEMA + MOBİL UYUMLU MESAJLAŞMA ===== */
+:root{
+  color-scheme:dark light;
+  --page-bg:#0b1020;
+  --page-bg2:#11182d;
+  --card-bg:rgba(18,26,48,.96);
+  --card-border:#34405f;
+  --text:#fff;
+  --muted:#aeb9d4;
+  --input-bg:#0b1122;
+  --input-border:#465372;
+  --item-bg:#10182b;
+  --item-border:#293653;
+  --log-bg:#0e1628;
+  --bubble:#253455;
+  --bubble-me:#1e7b63;
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --page-bg:#eef3fb;
+  --page-bg2:#dfe8f6;
+  --card-bg:rgba(255,255,255,.96);
+  --card-border:#cbd6e8;
+  --text:#162033;
+  --muted:#5d6b83;
+  --input-bg:#f7f9fd;
+  --input-border:#b9c6da;
+  --item-bg:#f5f7fb;
+  --item-border:#d5deec;
+  --log-bg:#f0f4fa;
+  --bubble:#e7edf7;
+  --bubble-me:#c9f2e2;
+}
+html,body{transition:background-color .2s ease,color .2s ease}
+body{
+  background:radial-gradient(circle at 50% -10%,#26345d 0,#11182d 38%,#080c17 100%);
+  color:var(--text);
+}
+html[data-theme="light"] body{
+  background:radial-gradient(circle at 50% -10%,#ffffff 0,#eef3fb 48%,#dfe8f6 100%);
+}
+.card{
+  background:var(--card-bg);
+  border-color:var(--card-border);
+}
+.sub,.small,.prompt,.status{color:var(--muted)}
+input{
+  background:var(--input-bg);
+  color:var(--text);
+  border-color:var(--input-border);
+}
+.player{background:var(--item-bg);border-color:var(--item-border)}
+.log div{background:var(--log-bg);color:var(--text)}
+.themeBar{display:flex;justify-content:center;margin-top:12px}
+.themeToggle{
+  padding:9px 13px;
+  border:1px solid var(--card-border);
+  background:var(--item-bg);
+  color:var(--text);
+  border-radius:999px;
+  box-shadow:none;
+}
+.themeToggle:active{transform:scale(.98)}
+
+.chatCard{padding:14px}
+.chatHeader{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chatTitle{font-size:19px;font-weight:900}
+.chatOnline{font-size:12px;color:var(--muted)}
+.chatMessages{
+  height:230px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:12px;
+  padding:4px 2px;
+  scroll-behavior:smooth;
+}
+.chatEmpty{
+  margin:auto;
+  color:var(--muted);
+  text-align:center;
+  font-size:13px;
+  padding:18px;
+}
+.chatMsg{
+  max-width:88%;
+  align-self:flex-start;
+  background:var(--bubble);
+  border:1px solid var(--item-border);
+  border-radius:14px 14px 14px 4px;
+  padding:8px 10px;
+  overflow-wrap:anywhere;
+}
+.chatMsg.me{
+  align-self:flex-end;
+  background:var(--bubble-me);
+  color:#0d211b;
+  border-radius:14px 14px 4px 14px;
+}
+.chatMsgName{font-size:11px;font-weight:900;opacity:.72;margin-bottom:2px}
+.chatMsgText{font-size:14px;line-height:1.35;white-space:pre-wrap}
+.chatMsgTime{font-size:10px;opacity:.58;margin-top:3px;text-align:right}
+.chatInputRow{display:flex;gap:8px;margin-top:10px}
+.chatInputRow input{font-size:15px;padding:11px 12px}
+.chatSend{min-width:72px;padding:11px 13px}
+@media (max-width:520px){
+  .app{padding:10px}
+  .card{border-radius:18px;padding:14px}
+  .letters{gap:7px;margin:15px 0}
+  .letter{width:72px;height:72px;font-size:36px;border-radius:17px}
+  .answerRow{gap:7px}
+  .answerRow input{font-size:17px}
+  .chatMessages{height:210px}
+  .chatMsg{max-width:92%}
+  .chatInputRow input{min-width:0}
+}
+
+
+/* ===== KOMPAKT ODA SOHBETİ ===== */
+.chatCard{
+  padding:8px 10px !important;
+  margin-top:8px !important;
+}
+.chatHeader{
+  min-height:28px;
+}
+.chatTitle{
+  font-size:15px !important;
+}
+.chatOnline{
+  font-size:10px !important;
+}
+.chatMessages{
+  height:105px !important;
+  min-height:105px !important;
+  margin-top:6px !important;
+  gap:5px !important;
+  padding:2px !important;
+}
+.chatEmpty{
+  padding:8px !important;
+  font-size:11px !important;
+}
+.chatMsg{
+  max-width:86% !important;
+  border-radius:10px !important;
+  padding:5px 7px !important;
+}
+.chatMsgName{
+  font-size:9px !important;
+  margin-bottom:1px !important;
+}
+.chatMsgText{
+  font-size:12px !important;
+  line-height:1.2 !important;
+}
+.chatMsgTime{
+  font-size:8px !important;
+  margin-top:2px !important;
+}
+.chatInputRow{
+  gap:5px !important;
+  margin-top:6px !important;
+}
+.chatInputRow input{
+  font-size:13px !important;
+  padding:7px 9px !important;
+  height:34px !important;
+}
+.chatSend{
+  min-width:58px !important;
+  padding:7px 9px !important;
+  height:34px !important;
+  font-size:12px !important;
+}
+@media (max-width:520px){
+  .chatCard{padding:7px 9px !important}
+  .chatMessages{
+    height:90px !important;
+    min-height:90px !important;
+  }
+  .chatInputRow input{height:32px !important}
+  .chatSend{height:32px !important;min-width:55px !important}
+}
+
+
+/* ===== SESLİ KONUŞMA ===== */
+.voiceCard{
+  padding:8px 10px !important;
+  margin-top:8px !important;
+}
+.voiceHeader{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.voiceTitle{font-size:15px;font-weight:900}
+.voiceStatus{font-size:10px;color:var(--muted);margin-top:2px}
+.voiceActions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.voiceBtn{
+  border:1px solid var(--card-border);
+  background:var(--item-bg);
+  color:var(--text);
+  border-radius:10px;
+  padding:6px 8px;
+  font-size:11px;
+  font-weight:800;
+}
+.voiceBtn.active{background:#c9f2e2;color:#0d211b;border-color:#77cdb0}
+.voiceBtn.danger{background:#8d2630;color:#fff;border-color:#b94a55}
+.voiceUsers{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-top:6px;
+}
+.voiceUser{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 7px;
+  border-radius:999px;
+  background:var(--item-bg);
+  border:1px solid var(--item-border);
+  font-size:10px;
+}
+.voiceUser.talking{border-color:#43c58c}
+.voiceDot{
+  width:6px;height:6px;border-radius:50%;
+  background:#8b95a8;
+}
+.voiceUser.on .voiceDot{background:#2bb673}
+.remoteAudios{display:none}
+@media(max-width:520px){
+  .voiceHeader{align-items:flex-start}
+  .voiceActions{max-width:55%}
+  .voiceBtn{padding:5px 7px;font-size:10px}
+}
+
+</style>
+</head>
+<body>
+<main class="app">
+<section class="card topCard">
+<h1>💣 Bombarty</h1>
+<p class="sub">3 harfi de içeren TDK kelimesini ilk bilen kazanır</p>
+<div class="themeBar">
+  <button id="themeToggle" class="themeToggle" type="button" aria-label="Tema değiştir">☀️ Açık Tema</button>
+</div>
+</section>
+
+<section id="lobby" class="card">
+<h2>Oyuna Katıl</h2>
+<div class="row" style="margin-top:12px">
+<input id="name" maxlength="18" placeholder="Oyuncu adı">
+</div>
+<div class="row" style="margin-top:10px">
+<button id="create" class="primary">Oyun Kur</button>
+<input id="room" maxlength="6" placeholder="Oda kodu">
+<button id="join" class="green">Katıl</button>
+</div>
+<div id="lobbyStatus" class="status"></div>
+</section>
+
+<section id="hostRoom" class="card hidden">
+<div class="small" style="text-align:center">ODA KODU</div>
+<div id="roomCode" class="roomcode">—</div>
+<p class="small" style="text-align:center">Bu kodu diğer oyunculara gönder.</p>
+<div class="row" style="margin-top:12px"><button id="start" class="primary" style="width:100%">Oyunu Başlat</button></div>
+</section>
+
+<section id="chatCard" class="card chatCard hidden" aria-label="Oda mesajlaşması">
+  <div class="chatHeader">
+    <div class="chatTitle">💬 Oda Sohbeti</div>
+    <div id="chatOnline" class="chatOnline">Bağlantı bekleniyor…</div>
+  </div>
+  <div id="chatMessages" class="chatMessages" aria-live="polite">
+    <div class="chatEmpty">Oyuncular burada mesajlaşabilir.</div>
+  </div>
+  <div class="chatInputRow">
+    <input id="chatInput" maxlength="180" autocomplete="off" placeholder="Mesajını yaz…">
+    <button id="chatSend" class="primary chatSend" type="button">Gönder</button>
+  </div>
+</section>
+
+<section id="voiceCard" class="card voiceCard hidden" aria-label="Sesli konuşma">
+  <div class="voiceHeader">
+    <div>
+      <div class="voiceTitle">🎙️ Sesli Konuşma</div>
+      <div id="voiceStatus" class="voiceStatus">Mikrofon kapalı</div>
+    </div>
+    <div class="voiceActions">
+      <button id="voiceMute" class="voiceBtn" type="button">🎙️ Mikrofonu Aç</button>
+      <button id="voiceLeave" class="voiceBtn danger" type="button">🔇 Sesi Kapat</button>
+    </div>
+  </div>
+  <div id="voiceUsers" class="voiceUsers"></div>
+  <div id="remoteAudios" class="remoteAudios"></div>
+</section>
+
+<section id="game" class="card hidden">
+<div id="roundInfo" class="small" style="text-align:center"></div>
+<div id="winner" class="winner"></div>
+<div class="letters" id="letters"></div>
+<p class="prompt">Bu üç harfin <b>üçü de</b> cevapta bulunmalı. Tek veya birden fazla kelimeli cevap yazabilirsin.</p>
+<div class="answerRow">
+<input id="answer" autocomplete="off" placeholder="Kelimeyi veya kelime grubunu yaz">
+<button id="send" class="green">BİLDİM</button>
+</div>
+<div id="gameStatus" class="status"></div>
+<div id="hostControls" class="row hidden" style="margin-top:10px">
+  <button id="newLetters" class="primary" style="width:100%">🎲 Yeni Rastgele Harfler</button>
+</div>
+<h2 style="margin-top:18px">🏆 Liderlik</h2>
+<div id="players" class="players"></div>
+<h2 style="margin-top:18px">📜 Son Bilinenler</h2>
+<div id="log" class="log"></div>
+</section>
+
+<section id="trophyOverlay" class="trophyOverlay" aria-hidden="true">
+  <div class="trophyBox">
+    <div class="trophyTitle">🏆 ŞAMPİYON!</div>
+    <div class="trophySub">1000 puana ulaşan ilk oyuncu</div>
+    <div class="trophy">
+      <svg viewBox="0 0 420 360" role="img" aria-label="Şampiyonluk kupası">
+        <defs>
+          <linearGradient id="goldCup" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#fff2a6"/>
+            <stop offset=".28" stop-color="#ffd34f"/>
+            <stop offset=".55" stop-color="#f5a900"/>
+            <stop offset=".82" stop-color="#c97800"/>
+            <stop offset="1" stop-color="#ffe36b"/>
+          </linearGradient>
+          <linearGradient id="goldDark" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#ffdf67"/>
+            <stop offset="1" stop-color="#b86600"/>
+          </linearGradient>
+        </defs>
+        <!-- kulp -->
+        <path d="M118 78 C45 62 34 104 54 151 C67 180 91 184 116 167 L116 143 C91 157 76 148 70 126 C62 96 82 94 118 106Z"
+              fill="none" stroke="url(#goldCup)" stroke-width="18" stroke-linejoin="round"/>
+        <path d="M302 78 C375 62 386 104 366 151 C353 180 329 184 304 167 L304 143 C329 157 344 148 350 126 C358 96 338 94 302 106Z"
+              fill="none" stroke="url(#goldCup)" stroke-width="18" stroke-linejoin="round"/>
+        <!-- kupa gövdesi -->
+        <path d="M104 58 Q210 82 316 58 L294 198 Q282 249 210 267 Q138 249 126 198Z"
+              fill="url(#goldCup)" stroke="#ffe995" stroke-width="4"/>
+        <path d="M126 78 Q210 99 294 78 L288 126 Q210 144 132 126Z"
+              fill="rgba(255,255,255,.22)"/>
+        <!-- ayak -->
+        <path d="M166 246 L254 246 L265 302 L155 302Z" fill="url(#goldDark)" stroke="#ffe995" stroke-width="4"/>
+        <path d="M138 302 H282 Q294 302 294 314 V325 H126 V314 Q126 302 138 302Z"
+              fill="url(#goldCup)" stroke="#ffe995" stroke-width="4"/>
+        <!-- yıldız -->
+        <path d="M210 113 l8 20 22 1-17 14 6 21-19-11-19 11 6-21-17-14 22-1z"
+              fill="#fff6bd" opacity=".9"/>
+      </svg>
+      <div id="trophyName" class="trophyName"></div>
+    </div>
+    <div class="row" style="justify-content:center;gap:10px;margin-top:8px"><button id="trophyClose" class="trophyClose">KUPAYI KAPAT</button><button id="replayGame" class="primary trophyClose">🔄 TEKRAR OYNA</button></div>
+  </div>
+</section>
+
+</main>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js">
+window.addEventListener('beforeunload',()=>{
+  try{stopVoice();}catch(e){}
+});
+
+</script>
+<script>
+(function(){
+'use strict';
+
+const ALPHABET='ABCÇDEFHIKLMNOÖPRSŞTUÜVYZ';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').trim().toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşüâîû' -]/g,'').replace(/\s+/g,' ');
+const lettersOnly=s=>Array.from(String(s||'')).filter(c=>/[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/.test(c)).length;
+
+let peer=null,isHost=false,myName='',roomId='',joinTarget='',hostConn=null;
+const conns=new Map();
+const local={
+  version:0, round:0, letters:[], locked:false, started:false, finished:false,
+  winner:null, players:{}, scores:{}, used:{}, allUsed:{}, log:[], chat:[]
+};
+
+const answerQueue=[]; let answerBusy=false;
+
+// KELİME BİLİNDİ MÜZİĞİ
+// Harici mp3/ogg dosyası kullanmaz. Kullanıcının dokunuşuyla ses motoru
+// etkinleştirilir; doğru cevap kabul edildiğinde hemen kısa bir melodi çalar.
+let winAudioCtx=null;
+
+function unlockWinAudio(){
+  try{
+    if(!winAudioCtx){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      winAudioCtx=new AC();
+    }
+    if(winAudioCtx.state==='suspended') winAudioCtx.resume().catch(()=>{});
+  }catch(e){}
+}
+
+function playWinMusic(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return;
+    if(!winAudioCtx) winAudioCtx=new AC();
+
+    const ctx=winAudioCtx;
+    const start=()=>{
+      const t=ctx.currentTime+0.015;
+      const melody=[
+        [659.25,0.00,0.12],
+        [783.99,0.12,0.12],
+        [1046.50,0.24,0.18],
+        [1318.51,0.42,0.24]
+      ];
+
+      melody.forEach(([freq,offset,dur])=>{
+        const osc=ctx.createOscillator();
+        const gain=ctx.createGain();
+        osc.type='triangle';
+        osc.frequency.setValueAtTime(freq,t+offset);
+        gain.gain.setValueAtTime(0.0001,t+offset);
+        gain.gain.linearRampToValueAtTime(0.22,t+offset+0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001,t+offset+dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t+offset);
+        osc.stop(t+offset+dur+0.03);
+      });
+    };
+
+    if(ctx.state==='suspended') ctx.resume().then(start).catch(()=>{});
+    else start();
+  }catch(e){}
+}
+
+// Mobil tarayıcılarda Web Audio'nun kilitlenmemesi için gerçek kullanıcı
+// dokunuşunda ses motorunu uyandır.
+['pointerdown','touchstart','click'].forEach(ev=>{
+  document.addEventListener(ev,unlockWinAudio,{passive:true});
+});
+
+
+function setStatus(s){$('gameStatus').textContent=s||''}
+function lobbyStatus(s){$('lobbyStatus').textContent=s||''}
+function randomLetters(){
+  const special=['I','İ','U','Ü','O','Ö'];
+  const normal=Array.from(ALPHABET).filter(c=>!special.includes(c));
+
+  // I, İ, U, Ü, O ve Ö aynı turda birbirleriyle birlikte gelemez.
+  // Bu gruptan en fazla 1 harf seçilir; kalan 2 harf normal havuzdan gelir.
+  const selected=[];
+  if(Math.random()<0.5){
+    selected.push(special[Math.floor(Math.random()*special.length)]);
+  }
+
+  for(let i=normal.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [normal[i],normal[j]]=[normal[j],normal[i]];
+  }
+
+  while(selected.length<3){
+    selected.push(normal[selected.length]);
+  }
+
+  for(let i=selected.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [selected[i],selected[j]]=[selected[j],selected[i]];
+  }
+  return selected;
+}
+function differentLetters(old){
+  let x=randomLetters();
+  while(old && x.join('')===old.join('')) x=randomLetters();
+  return x;
+}
+let roundTimer=null;
+
+function stopRoundTimer(){
+  if(roundTimer){ clearInterval(roundTimer); roundTimer=null; }
+  local.timerActive=false;
+}
+
+function startRoundTimer(){
+  if(!isHost || !local.started || local.finished) return;
+  stopRoundTimer();
+  local.timeLeft=30;
+  local.timerActive=true;
+  render();
+  broadcastState();
+
+  roundTimer=setInterval(()=>{
+    if(!isHost || !local.started || local.finished || local.locked){
+      stopRoundTimer();
+      return;
+    }
+
+    local.timeLeft=Math.max(0,(local.timeLeft||30)-1);
+    render();
+
+    if(local.timeLeft<=0){
+      stopRoundTimer();
+      advanceRoundByTimeout();
+    }else{
+      broadcastState();
+    }
+  },1000);
+}
+
+function advanceRoundByTimeout(){
+  if(!isHost || !local.started || local.finished || local.locked) return;
+
+  const oldLetters=[...local.letters];
+  local.letters=differentLetters(oldLetters);
+  local.round++;
+  local.used={};
+  local.timeLeft=30;
+  local.timerActive=true;
+  local.version++;
+
+  local.log.push(`⏰ Süre doldu — yeni harfler: ${local.letters.join(' ')}`);
+  broadcastState();
+  render();
+  setStatus('⏰ 30 saniye doldu. Yeni 3 rastgele harf geldi!');
+  startRoundTimer();
+}
+
+function render(){
+  $('letters').innerHTML=local.letters.map(x=>`<div class="letter">${esc(x)}</div>`).join('');
+  $('roundInfo').textContent=local.started&&!local.finished?`Tur ${local.round} • ⏱️ ${local.timeLeft} saniye • İlk doğru cevap kazanır`:'';
+  $('players').innerHTML=Object.entries(local.players)
+    .sort((a,b)=>(local.scores[b[0]]||0)-(local.scores[a[0]]||0))
+    .map(([id,name])=>`<div class="player ${id===peer?.id?'me':''}"><span>${esc(name)}</span><span class="score">${local.scores[id]||0}</span></div>`).join('');
+  $('log').innerHTML=local.log.slice(-20).reverse().map(x=>`<div>${esc(x)}</div>`).join('');
+  renderChat();
+  Object.entries(local.players||{}).forEach(([id,name])=>ensureVoiceParticipant(id,name));
+  setVoiceVisible(Object.keys(local.players||{}).length>0 && !!peer?.id);
+}
+
+
+/* ===== WEBRTC / PEERJS SESLİ SOHBET ===== */
+let voiceStream=null;
+let voiceEnabled=false;
+const voiceCalls=new Map();       // peerId -> MediaConnection
+const voiceAudioEls=new Map();    // peerId -> audio element
+const voiceParticipants=new Map();
+
+function setVoiceVisible(show){
+  const card=$('voiceCard');
+  if(card)card.classList.toggle('hidden',!show);
+}
+
+function voiceUiStatus(text){
+  const el=$('voiceStatus');
+  if(el)el.textContent=text;
+}
+
+function renderVoiceUsers(){
+  const box=$('voiceUsers');
+  if(!box)return;
+  const ids=[...voiceParticipants.entries()];
+  if(!ids.length){
+    box.innerHTML='<span class="voiceUser"><span class="voiceDot"></span>Sesli sohbet bekleniyor</span>';
+    return;
+  }
+  box.innerHTML=ids.map(([id,name])=>{
+    const me=id===peer?.id;
+    const active=me ? voiceEnabled : voiceCalls.has(id);
+    return `<span class="voiceUser ${active?'on':''}" data-voice-peer="${esc(id)}">
+      <span class="voiceDot"></span>${esc(name)}${me?' (sen)':''}
+    </span>`;
+  }).join('');
+}
+
+function ensureVoiceParticipant(id,name){
+  if(!id)return;
+  voiceParticipants.set(id,String(name||'Oyuncu').slice(0,18));
+  renderVoiceUsers();
+}
+
+function removeVoiceParticipant(id){
+  voiceParticipants.delete(id);
+  closeVoiceCall(id);
+  renderVoiceUsers();
+}
+
+function closeVoiceCall(id){
+  const call=voiceCalls.get(id);
+  if(call){
+    try{call.close();}catch(e){}
+    voiceCalls.delete(id);
+  }
+  const audio=voiceAudioEls.get(id);
+  if(audio){
+    try{audio.pause();audio.srcObject=null;audio.remove();}catch(e){}
+    voiceAudioEls.delete(id);
+  }
+}
+
+async function getVoiceStream(){
+  if(voiceStream)return voiceStream;
+  if(!navigator.mediaDevices?.getUserMedia){
+    throw new Error('Bu tarayıcı mikrofon erişimini desteklemiyor.');
+  }
+  voiceStream=await navigator.mediaDevices.getUserMedia({
+    audio:{
+      echoCancellation:true,
+      noiseSuppression:true,
+      autoGainControl:true,
+      channelCount:1
+    },
+    video:false
+  });
+  voiceStream.getAudioTracks().forEach(t=>t.enabled=voiceEnabled);
+  return voiceStream;
+}
+
+function attachRemoteAudio(id,stream){
+  let audio=voiceAudioEls.get(id);
+  if(!audio){
+    audio=document.createElement('audio');
+    audio.autoplay=true;
+    audio.playsInline=true;
+    audio.setAttribute('aria-hidden','true');
+    $('remoteAudios')?.appendChild(audio);
+    voiceAudioEls.set(id,audio);
+  }
+  audio.srcObject=stream;
+  const play=audio.play();
+  if(play?.catch)play.catch(()=>{});
+}
+
+function setupIncomingVoiceCall(call){
+  const id=call.peer;
+  closeVoiceCall(id);
+  voiceCalls.set(id,call);
+  call.on('stream',stream=>attachRemoteAudio(id,stream));
+  call.on('close',()=>{voiceCalls.delete(id);renderVoiceUsers();});
+  call.on('error',()=>{voiceCalls.delete(id);renderVoiceUsers();});
+  renderVoiceUsers();
+  if(voiceEnabled && voiceStream){
+    try{call.answer(voiceStream);}catch(e){}
+  }else{
+    try{call.answer();}catch(e){}
+  }
+}
+
+async function callVoicePeer(id){
+  if(!peer || id===peer.id || !voiceEnabled || !voiceStream)return;
+  if(voiceCalls.has(id))return;
+  try{
+    const call=peer.call(id,voiceStream,{metadata:{kind:'room-voice'}});
+    voiceCalls.set(id,call);
+    call.on('stream',stream=>attachRemoteAudio(id,stream));
+    call.on('close',()=>{voiceCalls.delete(id);renderVoiceUsers();});
+    call.on('error',()=>{voiceCalls.delete(id);renderVoiceUsers();});
+  }catch(e){}
+  renderVoiceUsers();
+}
+
+async function startVoice(){
+  if(voiceEnabled)return;
+  try{
+    voiceEnabled=true;
+    const stream=await getVoiceStream();
+    stream.getAudioTracks().forEach(t=>t.enabled=true);
+    const btn=$('voiceMute');
+    if(btn){
+      btn.textContent='🔴 Mikrofonu Kapat';
+      btn.classList.add('active');
+    }
+    voiceUiStatus('Mikrofon açık • diğer oyuncular bağlanıyor…');
+
+    // All players use a small mesh. For 2–5 players this keeps the voice
+    // path peer-to-peer and avoids routing audio through the host.
+    if(peer?.id){
+      Object.keys(local.players||{}).forEach(id=>{
+        if(id!==peer.id)callVoicePeer(id);
+      });
+    }
+    renderVoiceUsers();
+  }catch(err){
+    voiceEnabled=false;
+    voiceUiStatus('Mikrofon izni gerekli');
+    const btn=$('voiceMute');
+    if(btn){
+      btn.textContent='🎙️ Mikrofonu Aç';
+      btn.classList.remove('active');
+    }
+    alert('Mikrofon açılamadı. Tarayıcıdan mikrofon izni verin ve oyunu HTTPS üzerinden açın.');
+  }
+}
+
+function stopVoice(){
+  voiceEnabled=false;
+  voiceCalls.forEach((_,id)=>closeVoiceCall(id));
+  if(voiceStream){
+    voiceStream.getAudioTracks().forEach(t=>t.enabled=false);
+  }
+  const btn=$('voiceMute');
+  if(btn){
+    btn.textContent='🎙️ Mikrofonu Aç';
+    btn.classList.remove('active');
+  }
+  voiceUiStatus('Mikrofon kapalı');
+  renderVoiceUsers();
+}
+
+function toggleVoice(){
+  if(voiceEnabled)stopVoice();
+  else startVoice();
+}
+
+function initVoicePeerEvents(){
+  if(!peer)return;
+  peer.on('call',call=>{
+    // Incoming audio call. Answer with our stream if the mic is on;
+    // otherwise answer one-way so the caller can still be heard.
+    setupIncomingVoiceCall(call);
+  });
+}
+
+function setChatVisible(show){
+  const card=$('chatCard');
+  if(card) card.classList.toggle('hidden',!show);
+}
+
+function updateChatOnline(){
+  const el=$('chatOnline');
+  if(!el)return;
+  const count=Object.keys(local.players||{}).length;
+  el.textContent=count ? `👥 ${count} oyuncu` : 'Bağlantı bekleniyor…';
+}
+
+function renderChat(){
+  const box=$('chatMessages');
+  if(!box)return;
+  const items=Array.isArray(local.chat)?local.chat:[];
+  if(!items.length){
+    box.innerHTML='<div class="chatEmpty">Oyuncular burada mesajlaşabilir.</div>';
+    updateChatOnline();
+    return;
+  }
+  box.innerHTML=items.slice(-100).map(m=>{
+    const mine=m.id===peer?.id;
+    return `<div class="chatMsg ${mine?'me':''}">
+      <div class="chatMsgName">${esc(m.name||'Oyuncu')}</div>
+      <div class="chatMsgText">${esc(m.text||'')}</div>
+      <div class="chatMsgTime">${esc(m.time||'')}</div>
+    </div>`;
+  }).join('');
+  requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});
+  updateChatOnline();
+}
+
+function addChatMessage(msg){
+  if(!msg || !msg.text)return;
+  const text=String(msg.text).trim().slice(0,180);
+  if(!text)return;
+  local.chat=Array.isArray(local.chat)?local.chat:[];
+  const key=String(msg.mid||'');
+  if(key && local.chat.some(x=>x.mid===key))return;
+  local.chat.push({
+    mid:key || `${Date.now()}_${Math.random().toString(36).slice(2)}`,
+    id:String(msg.id||''),
+    name:String(msg.name||'Oyuncu').slice(0,18),
+    text,
+    time:String(msg.time||new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}))
+  });
+  if(local.chat.length>100)local.chat=local.chat.slice(-100);
+  renderChat();
+}
+
+function sendChatMessage(){
+  const input=$('chatInput');
+  if(!input || !myName)return;
+  const text=input.value.trim();
+  if(!text)return;
+  if(!isHost && !hostConn?.open){
+    lobbyStatus('Mesaj gönderilemiyor: oda bağlantısı yok.');
+    return;
+  }
+  if(isHost===false && hostConn && !hostConn.open){ return; }
+  const msg={
+    type:'CHAT',
+    mid:`${Date.now()}_${peer?.id||'p'}_${Math.random().toString(36).slice(2,7)}`,
+    id:peer?.id||'',
+    name:myName,
+    text:text.slice(0,180),
+    time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})
+  };
+  input.value='';
+  if(isHost){
+    addChatMessage(msg);
+    sendToAll(msg);
+  }else{
+    hostConn.send(msg);
+  }
+  input.focus();
+}
+
+function initTheme(){
+  let saved='dark';
+  try{ saved=localStorage.getItem('bombarty_theme_v1')||'dark'; }catch(e){}
+  applyTheme(saved);
+}
+
+function applyTheme(theme){
+  const isLight=theme==='light';
+  document.documentElement.dataset.theme=isLight?'light':'dark';
+  const btn=$('themeToggle');
+  if(btn){
+    btn.textContent=isLight?'🌙 Koyu Tema':'☀️ Açık Tema';
+    btn.setAttribute('aria-label',isLight?'Koyu temaya geç':'Açık temaya geç');
+  }
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',isLight?'#eef3fb':'#0b1020');
+}
+
+function toggleTheme(){
+  const next=document.documentElement.dataset.theme==='light'?'dark':'light';
+  try{localStorage.setItem('bombarty_theme_v1',next);}catch(e){}
+  applyTheme(next);
+}
+
+let trophyShown=false;
+function showTrophy(name){
+  const el=$('trophyOverlay');
+  const nm=$('trophyName');
+  if(!el||!nm)return;
+  nm.textContent=String(name||'Şampiyon');
+  el.classList.add('show');
+  el.setAttribute('aria-hidden','false');
+  trophyShown=true;
+  // Varsa kutlama müziğini de şampiyonluk anında tetikle.
+  try{ playWinMusic(); }catch(e){}
+}
+function hideTrophy(){
+  const el=$('trophyOverlay');
+  if(!el)return;
+  el.classList.remove('show');
+  trophyShown=false;
+  el.setAttribute('aria-hidden','true');
+}
+
+function showWinner(name,word,points){
+  const w=$('winner');
+  w.textContent=`🏆 ${name} "${word}" kelimesini bildi ve ${points} puan kazandı!`;
+  w.style.display='block';
+}
+function hideWinner(){ $('winner').style.display='none'; }
+
+function applySnapshot(s){
+  if(!s || Number(s.version)<local.version) return;
+  Object.assign(local,JSON.parse(JSON.stringify(s)));
+  if(!local.finished){
+    hideTrophy();
+    hideWinner();
+  }
+  render();
+  renderChat();
+}
+
+function sendToAll(msg){
+  for(const c of conns.values()) if(c.open) c.send(msg);
+}
+
+function snapshot(){
+  return JSON.parse(JSON.stringify(local));
+}
+
+function broadcastState(){
+  sendToAll({type:'STATE',state:snapshot()});
+}
+
+async function fetchWithTimeout(url,ms=7000){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),ms);
+  try{
+    return await fetch(url,{cache:'no-store',signal:controller.signal});
+  }finally{
+    clearTimeout(timer);
+  }
+}
+
+function exactTDKMatch(data,q){
+  if(!Array.isArray(data))return false;
+  const wanted=norm(q).replace(/'/g,'');
+  return data.some(item=>{
+    const madde=norm(item&&(
+      item.madde ??
+      item.maddeBaslik ??
+      item.kelime ??
+      ''
+    )).replace(/'/g,'');
+    return madde===wanted;
+  });
+}
+
+let TDK_WORDS=null;
+let TDK_WORDS_LOADING=null;
+
+async function loadTDKWords(){
+  if(TDK_WORDS) return TDK_WORDS;
+  if(TDK_WORDS_LOADING) return TDK_WORDS_LOADING;
+
+  const urls=[
+    'https://cdn.jsdelivr.net/gh/msoneri/sozluk@main/public/autocomplete.json',
+    'https://raw.githubusercontent.com/msoneri/sozluk/main/public/autocomplete.json'
+  ];
+
+  TDK_WORDS_LOADING=(async()=>{
+    let lastError=null;
+    for(const url of urls){
+      try{
+        const res=await fetchWithTimeout(url,12000);
+        if(!res.ok) throw new Error('TDK_HTTP_'+res.status);
+        const data=await res.json();
+        if(!Array.isArray(data)) throw new Error('TDK_DATA_INVALID');
+
+        const set=new Set();
+        for(const item of data){
+          const raw=typeof item==='string'
+            ? item
+            : (item && (item.madde || item.kelime || item.word || ''));
+          const n=norm(raw);
+          // Tek kelimelerin yanında sözlükte bulunan çok kelimeli
+          // ifadeleri de saklıyoruz. Asıl çok kelimeli doğrulama
+          // tdkHasExactEntry() içinde her parçayı ayrı kontrol eder.
+          if(n) set.add(n);
+        }
+        if(!set.size) throw new Error('TDK_EMPTY');
+
+        TDK_WORDS=set;
+        try{ localStorage.setItem('bombarty_tdk_words_v1',JSON.stringify([...set])); }catch(e){}
+        return set;
+      }catch(e){
+        lastError=e;
+      }
+    }
+
+    // Son çare: daha önce başarılı şekilde kaydedilmiş yerel sözlük.
+    try{
+      const cached=JSON.parse(localStorage.getItem('bombarty_tdk_words_v1')||'null');
+      if(Array.isArray(cached) && cached.length){
+        TDK_WORDS=new Set(cached);
+        return TDK_WORDS;
+      }
+    }catch(e){}
+
+    throw lastError || new Error('TDK_LOAD_FAILED');
+  })();
+
+  try{return await TDK_WORDS_LOADING}
+  finally{TDK_WORDS_LOADING=null}
+}
+
+async function tdkHasExactEntry(word){
+  const q=norm(word);
+  if(!q) return false;
+
+  const words=TDK_WORDS || await loadTDKWords();
+
+  // Tek kelimelik cevap: doğrudan sözlükte aranır.
+  if(!q.includes(' ')) return words.has(q);
+
+  // Çok kelimeli cevap: boşlukları yok sayıp tek kelimeye
+  // dönüştürmek yerine, her kelimeyi ayrı ayrı doğrularız.
+  // Böylece "masa tenisi" gibi cevaplar kabul edilir;
+  // iki kelimenin birleşimi "masatenisi" aranmaz.
+  const parts=q.split(/\s+/).filter(Boolean);
+  if(parts.length<2) return false;
+
+  for(const part of parts){
+    if(!words.has(part)) return false;
+  }
+  return true;
+}
+
+function validForRound(word,letters){
+  const q=norm(word).toLocaleUpperCase('tr-TR');
+  return letters.every(l=>q.includes(l.toLocaleUpperCase('tr-TR')));
+}
+
+function enqueueAnswer(playerId,word){
+  if(!isHost || !local.started || local.finished || local.locked) return;
+  answerQueue.push({playerId,word:String(word||'')});
+  processAnswerQueue();
+}
+
+async function processAnswerQueue(){
+  if(answerBusy || !isHost || local.finished || local.locked) return;
+  answerBusy=true;
+
+  while(answerQueue.length && !local.finished && !local.locked){
+    const item=answerQueue.shift();
+    const clean=norm(item.word);
+    if(!clean) continue;
+    if(!validForRound(clean,local.letters)) continue;
+    if(local.used[clean] || local.allUsed[clean]) continue;
+
+    let valid=false;
+    try{
+      valid=await tdkHasExactEntry(clean);
+    }catch(e){
+      sendTo(item.playerId,{type:'ERROR',text:'TDK kontrolüne ulaşılamadı. Cevabı tekrar gönder.'});
+      continue;
+    }
+
+    // İlk KABUL EDİLEN cevap, kuyruğa giriş sırasını korur.
+    if(local.locked || local.finished) break;
+    if(!valid || local.used[clean] || local.allUsed[clean]) continue;
+
+    local.locked=true;
+    stopRoundTimer();
+    local.timeLeft=0;
+    const points=lettersOnly(clean)*10;
+    local.scores[item.playerId]=(local.scores[item.playerId]||0)+points;
+    local.used[clean]=true; local.allUsed[clean]=true;
+
+// Cevap TDK'dan geçti ve artık kesin olarak bilindi.
+// Müziği yeni harfleri değiştirmeden ÖNCE anında başlat.
+playWinMusic();
+
+    const oldLetters=[...local.letters];
+    const winnerName=local.players[item.playerId]||'Oyuncu';
+    local.log.push(`${winnerName} — ${clean} — +${points}`);
+
+    // Tek paket: kazanan + puan + YENİ HARFLER.
+    const next=differentLetters(oldLetters);
+    const resultVersion=++local.version;
+    const nextRound=local.round+1;
+
+    const result={
+      type:'ROUND_RESULT',
+      version:resultVersion,
+      round:local.round,
+      oldLetters,
+      winnerId:item.playerId,
+      winnerName,
+      word:clean,
+      points,
+      scores:{...local.scores},
+      finished:false,
+      nextVersion:resultVersion+1,
+      nextRound,
+      nextLetters:next
+    };
+
+    if(local.scores[item.playerId]>=1000){
+      local.finished=true;
+      local.winner=winnerName;
+      result.finished=true;
+      result.winner=winnerName;
+      sendToAll(result);
+      showWinner(winnerName,clean,points);
+      render();
+      showTrophy(winnerName);
+      break;
+    }
+
+    local.round=nextRound;
+    local.letters=next;
+    local.locked=false;
+    local.used={};
+    local.timeLeft=30;
+    local.timerActive=true;
+    local.version=result.nextVersion;
+
+    sendToAll(result);
+    showWinner(winnerName,clean,points);
+    render();
+    startRoundTimer();
+    setTimeout(()=>{if(!local.finished)hideWinner()},1200);
+    break;
+  }
+
+  answerBusy=false;
+  if(answerQueue.length && !local.finished && !local.locked) processAnswerQueue();
+}
+
+function sendTo(id,msg){
+  const c=conns.get(id);
+  if(c&&c.open)c.send(msg);
+}
+
+function setupConn(c){
+  conns.set(c.peer,c);
+  c.on('data',async msg=>{
+    if(!msg||typeof msg.type!=='string')return;
+
+    if(isHost && msg.type==='ANSWER'){
+      // Her cevap doğrudan host tarafından değerlendirilir.
+      enqueueAnswer(c.peer,msg.word);
+      return;
+    }
+    if(msg.type==='STATE'){
+      applySnapshot(msg.state);
+      $('game').classList.remove('hidden');
+      $('lobby').classList.add('hidden');
+      return;
+    }
+    if(msg.type==='ROUND_RESULT'){
+      local.version=Math.max(local.version,msg.version||0);
+      local.scores={...(msg.scores||local.scores)};
+      showWinner(msg.winnerName,msg.word,msg.points);
+       playWinMusic();
+      local.log.push(`${msg.winnerName} — ${msg.word} — +${msg.points}`);
+      if(msg.finished){
+        local.finished=true; local.winner=msg.winnerName; local.locked=true;
+        setStatus(`🏆 ${local.winner || msg.winnerName} kazandı!`);
+        render(); return;
+      }
+      // Yeni harfler aynı authoritative mesajın içinde.
+      local.round=msg.nextRound;
+      local.letters=[...msg.nextLetters];
+      local.locked=false;
+      local.used={};
+      local.started=true;
+      render();
+      setTimeout(()=>{if(!local.finished)hideWinner()},1200);
+      return;
+    }
+    if(msg.type==='ERROR')setStatus(msg.text||'Hata');
+  });
+  c.on('close',()=>{conns.delete(c.peer); if(isHost){delete local.players[c.peer];delete local.scores[c.peer];local.version++;broadcastState();render()}});
+}
+
+function makeIceConfig(){
+  // Birden fazla STUN/TURN yolu kullanılır.
+  // Özellikle mobil ağlarda UDP başarısız olursa TCP/TLS TURN denenebilir.
+  return {
+    iceServers:[
+      {urls:[
+        'stun:stun.l.google.com:19302',
+        'stun:stun.relay.metered.ca:80'
+      ]},
+      {
+        urls:[
+          'turn:openrelay.metered.ca:80',
+          'turn:openrelay.metered.ca:443',
+          'turn:openrelay.metered.ca:443?transport=tcp',
+          'turns:openrelay.metered.ca:443?transport=tcp'
+        ],
+        username:'openrelayproject',
+        credential:'openrelayproject'
+      }
+    ],
+    sdpSemantics:'unified-plan',
+    iceCandidatePoolSize:4,
+    iceTransportPolicy:'all'
+  };
+}
+function makePeer(id){
+  const config=makeIceConfig();
+  peer=new Peer((id||'').toString().slice(0,6).toUpperCase()||undefined,{debug:1,config});
+  initVoicePeerEvents();
+  peer.on('open',id=>{
+    if(isHost){
+      roomId=id;
+      $('roomCode').textContent=id;
+      $('hostRoom').classList.remove('hidden');
+      lobbyStatus('Oda hazır.');
+    }
+  });
+  peer.on('connection',c=>{
+    setupConn(c);
+    c.on('open',()=>{sendTo(c.peer,{type:'STATE',state:snapshot()});sendTo(c.peer,{type:'CHAT_HISTORY',messages:(local.chat||[]).slice(-100)});setChatVisible(true); setVoiceVisible(true);});
+    c.on('error',e=>{ if(isHost) lobbyStatus('Oyuncu bağlantısı kesildi, tekrar deneniyor...'); });
+  });
+  peer.on('disconnected',()=>{
+    lobbyStatus('Sunucu bağlantısı koptu, yeniden bağlanılıyor...');
+    setTimeout(()=>{try{if(peer&&!peer.destroyed)peer.reconnect();}catch(_){}},1000);
+  });
+  peer.on('error',e=>{
+    if(isHost && e.type==='unavailable-id'){
+      try{ peer.destroy(); }catch(_){}
+      const retryId=Math.random().toString(36).substring(2,8).toUpperCase();
+      makePeer(retryId);
+      return;
+    }
+    if(e.type==='webrtc'){
+      lobbyStatus('WebRTC bağlantısı başarısız. TURN üzerinden yeniden deneniyor...');
+      if(!isHost){
+        setTimeout(()=>{
+          try{
+            if(peer && !peer.destroyed && hostConn && !hostConn.open){
+              hostConn.close();
+              const c=peer.connect(joinTarget,{reliable:true,serialization:'json'});
+              hostConn=c; setupConn(c);
+              c.on('open',()=>{
+                c.send({type:'JOIN',name:myName});
+                lobbyStatus('Odaya bağlanıldı.');
+              });
+            }
+          }catch(_){}
+        },1500);
+      }
+      return;
+    }
+    lobbyStatus('Bağlantı hatası: '+(e.type||e.message||'bilinmeyen hata'));
+  });
+  return peer;
+}
+
+$('create').onclick=()=>{
+  myName=$('name').value.trim();
+  if(!myName)return lobbyStatus('Önce oyuncu adını yaz.');
+  isHost=true;
+  local.players={};local.scores={};
+  makePeer(Math.random().toString(36).substring(2,8).toUpperCase());
+  // Peer ID açıldıktan sonra kendisini ekle.
+  const wait=setInterval(()=>{
+    if(peer?.open){
+      clearInterval(wait);
+      local.players[peer.id]=myName;
+      local.scores[peer.id]=0;
+      local.version++;
+      render();
+    }
+  },50);
+};
+
+$('join').onclick=()=>{
+  myName=$('name').value.trim();
+  joinTarget=$('room').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  if(!myName||joinTarget.length!==6)
+    return lobbyStatus('Oyuncu adı ve 6 haneli oda kodu gerekli.');
+
+  isHost=false;
+  roomId=joinTarget;
+
+  const p=makePeer();
+
+  const connectToHost=()=>{
+    if(!p||p.destroyed||!joinTarget)return;
+
+    try{
+      if(hostConn && !hostConn.open){
+        try{hostConn.close();}catch(_){}
+      }
+
+      lobbyStatus('Odaya bağlanılıyor...');
+      const c=p.connect(joinTarget,{reliable:true,serialization:'json'});
+      hostConn=c;
+      setupConn(c);
+
+      c.on('open',()=>{
+        c.send({type:'JOIN',name:myName});
+        lobbyStatus('Odaya bağlanıldı.'); setChatVisible(true); setVoiceVisible(true);
+      });
+
+      c.on('error',e=>{
+        if(e && e.type==='peer-unavailable'){
+          lobbyStatus('Bu oda koduyla açık bir oyun bulunamadı.');
+          return;
+        }
+        lobbyStatus('Bağlantı kurulamadı, tekrar deneniyor...');
+        setTimeout(()=>{
+          if(!hostConn || !hostConn.open) connectToHost();
+        },2000);
+      });
+
+      c.on('close',()=>{
+        if(!local.finished && !hostConn?.open){
+          setTimeout(()=>{
+            if(!hostConn || !hostConn.open) connectToHost();
+          },1500);
+        }
+      });
+    }catch(e){
+      lobbyStatus('Bağlantı kurulamadı, tekrar deneniyor...');
+      setTimeout(connectToHost,2000);
+    }
+  };
+
+  if(p.open) connectToHost();
+  else p.once('open',connectToHost);
+};
+
+// Host JOIN işlemi peer bağlantısının ilk mesajında yapılır.
+const oldSetup=setupConn;
+setupConn=function(c){
+  conns.set(c.peer,c);
+  c.on('data',async msg=>{
+    if(isHost && msg?.type==='JOIN'){
+      local.players[c.peer]=String(msg.name||'Oyuncu').slice(0,18);
+      local.scores[c.peer]=local.scores[c.peer]||0;
+      local.version++;
+      c.send({type:'STATE',state:snapshot()});
+       ensureVoiceParticipant(c.peer,local.players[c.peer]);
+       if(voiceEnabled) setTimeout(()=>callVoicePeer(c.peer),150);
+      c.send({type:'CHAT_HISTORY',messages:(local.chat||[]).slice(-100)});
+      broadcastState();render();renderChat();return;
+    }
+    // Use original behavior for all other messages by forwarding through a helper.
+    if(!msg||typeof msg.type!=='string')return;
+    if(isHost && msg.type==='ANSWER'){enqueueAnswer(c.peer,msg.word);return;}
+    if(msg.type==='CHAT'){
+      if(isHost){
+        addChatMessage(msg);
+        sendToAll(msg);
+      }
+      return;
+    }
+    if(msg.type==='CHAT_HISTORY'){
+      local.chat=Array.isArray(msg.messages)?msg.messages.slice(-100):[];
+      renderChat();
+      return;
+    }
+    if(msg.type==='REPLAY_GAME'){
+       hideTrophy();
+       hideWinner();
+       local.finished=false;
+       local.winner=null;
+       local.locked=false;
+       local.started=true;
+       setStatus('Yeni oyun başlatılıyor...');
+       return;
+     }
+     if(msg.type==='STATE'){applySnapshot(msg.state);$('game').classList.remove('hidden');$('lobby').classList.add('hidden');setChatVisible(true); setVoiceVisible(true);hideTrophy();hideWinner();return;}
+    if(msg.type==='ROUND_RESULT'){
+      local.version=Math.max(local.version,msg.version||0);
+      local.scores={...(msg.scores||local.scores)};
+      showWinner(msg.winnerName,msg.word,msg.points);
+       playWinMusic();
+      local.log.push(`${msg.winnerName} — ${msg.word} — +${msg.points}`);
+      if(msg.finished){local.finished=true;local.winner=msg.winnerName;local.locked=true;setStatus(`🏆 ${local.winner || msg.winnerName} kazandı!`);render();showTrophy(msg.winnerName);return;}
+      local.round=msg.nextRound;local.letters=[...msg.nextLetters];local.locked=false;local.used={};local.started=true;local.timeLeft=30;local.timerActive=true;render();
+      setTimeout(()=>{if(!local.finished)hideWinner()},1200);return;
+    }
+    if(msg.type==='ERROR')setStatus(msg.text||'Hata');
+  });
+  c.on('close',()=>{conns.delete(c.peer);if(isHost){delete local.players[c.peer];delete local.scores[c.peer];local.version++;broadcastState();render();}});
+};
+
+$('start').onclick=()=>{
+  unlockWinAudio();
+  if(!isHost)return;
+  local.started=true;local.finished=false;local.winner=null;local.round=1;local.locked=false;local.used={};local.allUsed={};local.log=[];
+  local.letters=randomLetters();local.timeLeft=30;local.timerActive=true;local.version++; loadTDKWords().catch(()=>{});
+  $('hostRoom').classList.add('hidden');$('lobby').classList.add('hidden');$('game').classList.remove('hidden');$('hostControls').classList.toggle('hidden',!isHost);setChatVisible(true); setVoiceVisible(true);renderChat();
+  broadcastState();render();setStatus('Oyun başladı. 30 saniye içinde kelimeyi bilmeye çalış!');startRoundTimer();
+};
+
+$('newLetters').onclick=()=>{
+  if(!isHost || !local.started || local.finished || local.locked)return;
+  stopRoundTimer();
+  local.letters=differentLetters(local.letters);
+  local.round++;
+  local.used={};
+  local.timeLeft=30;
+  local.timerActive=true;
+  local.version++;
+  broadcastState();
+  render();
+  setStatus('Kurucu yeni 3 harf getirdi. Süre yeniden 30 saniye.');
+  startRoundTimer();
+};
+
+
+
+function replayGame(){
+  if(!isHost) return;
+
+  // Önce tüm diğer cihazlara kupa ekranını kapatıp yeni maça geçmelerini bildir.
+  sendToAll({type:'REPLAY_GAME'});
+
+  hideTrophy();
+  local.started=true;
+  local.finished=false;
+  local.winner=null;
+  local.round=1;
+  local.locked=false;
+  stopRoundTimer();
+  local.letters=randomLetters();
+  local.used={};
+  local.allUsed={};
+  local.log=[];
+  local.timeLeft=30;
+  local.timerActive=true;
+  local.version++;
+
+  // Yeni maçta puanlar sıfırlanır; oda ve oyuncular korunur.
+  Object.keys(local.players).forEach(id=>{ local.scores[id]=0; });
+
+  $('hostRoom').classList.add('hidden');
+  $('lobby').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  setChatVisible(true); setVoiceVisible(true);
+  $('hostControls').classList.toggle('hidden',!isHost);
+  hideWinner();
+
+  // Yeni maçın ilk harfleri ve sıfırlanmış skorları herkese tek snapshot ile gönder.
+  broadcastState();
+  render();
+  setStatus('Yeni oyun başladı. 30 saniye içinde kelimeyi bilmeye çalış!');
+  startRoundTimer();
+}
+
+$('replayGame').onclick=replayGame;
+$('themeToggle').onclick=toggleTheme;
+$('voiceMute').onclick=toggleVoice;
+$('voiceLeave').onclick=stopVoice;
+$('chatSend').onclick=sendChatMessage;
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChatMessage();}});
+
+$('trophyOverlay').addEventListener('click',e=>{if(e.target.id==='trophyOverlay')hideTrophy});
+
+$('send').onclick=()=>{
+  unlockWinAudio();
+  const word=$('answer').value.trim();
+  if(!word||local.finished||local.locked)return;
+  $('answer').value='';
+  setStatus('TDK kontrol ediliyor...');
+  if(isHost)enqueueAnswer(peer.id,word);
+  else if(hostConn?.open)hostConn.send({type:'ANSWER',word});
+};
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
+initTheme();
+render();
+renderChat();
+})();
+</script>
+</body>
+</html>
